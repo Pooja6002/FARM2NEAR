@@ -2,6 +2,7 @@ databases:
   - name: farm2near-db
     databaseName: farm2near
     user: farm2near
+    region: singapore
     plan: free
     postgresMajorVersion: "17"
 
@@ -9,13 +10,16 @@ services:
   - type: web
     name: farm2near-api
     runtime: node
+    region: singapore
     plan: free
-    buildCommand: npm ci && npm run build --workspace=@farm2near/shared && npx prisma generate --schema=server/prisma/schema.prisma && npm run build --workspace=@farm2near/server
+    buildCommand: npm ci --include=dev && npm run build --workspace=@farm2near/shared && npx prisma generate --schema=server/prisma/schema.prisma && npm run build --workspace=@farm2near/server
     startCommand: npx prisma migrate deploy --schema=server/prisma/schema.prisma && node server/dist/server.js
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
       - key: LOG_LEVEL
         value: info
       - key: DATABASE_URL
@@ -34,25 +38,3 @@ services:
         value: https://nominatim.openstreetmap.org
       - key: GEOCODING_USER_AGENT
         value: FARM2NEAR/1.0 (support@farm2near.local)
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
-        sync: false
-      - key: RAZORPAY_KEY_ID
-        sync: false
-      - key: RAZORPAY_KEY_SECRET
-        sync: false
-      - key: RAZORPAY_WEBHOOK_SECRET
-        sync: false
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: EMAIL_FROM
-        sync: false
