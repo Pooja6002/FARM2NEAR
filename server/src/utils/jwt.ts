@@ -65,8 +65,18 @@ export function getRefreshCookieOptions() {
   return {
     httpOnly: true,
     secure: env.isProd,
-    sameSite: 'lax' as const,
+    // Cross-site cookie support for split deployments (Vercel frontend <-> Render API).
+    sameSite: (env.isProd ? 'none' : 'lax') as 'none' | 'lax',
     path: '/api/v1/auth',
     maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
+  };
+}
+
+export function getClearRefreshCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: env.isProd,
+    sameSite: (env.isProd ? 'none' : 'lax') as 'none' | 'lax',
+    path: '/api/v1/auth',
   };
 }

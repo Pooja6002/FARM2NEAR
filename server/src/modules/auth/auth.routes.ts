@@ -4,7 +4,11 @@ import { requireAuth } from '../../middleware/auth.js';
 import { authRateLimiter } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { getRefreshCookieOptions, REFRESH_COOKIE_NAME } from '../../utils/jwt.js';
+import {
+  getClearRefreshCookieOptions,
+  getRefreshCookieOptions,
+  REFRESH_COOKIE_NAME,
+} from '../../utils/jwt.js';
 import {
   changePassword,
   getMe,
@@ -57,7 +61,7 @@ authRouter.post(
         data: { user: result.user, accessToken: result.accessToken },
       });
     } catch (err) {
-      res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
+      res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions());
       throw err;
     }
   }),
@@ -68,7 +72,7 @@ authRouter.post(
   asyncHandler(async (req, res) => {
     const rawRefresh = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
     await logoutSession(rawRefresh);
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
+    res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions());
     res.status(200).json({ success: true, data: { loggedOut: true } });
   }),
 );
@@ -88,7 +92,7 @@ authRouter.patch(
   validate({ body: changePasswordSchema }),
   asyncHandler(async (req, res) => {
     await changePassword(req.user!.id, req.body, req);
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
+    res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions());
     res.status(200).json({
       success: true,
       data: { message: 'Password updated. Please sign in again.' },
