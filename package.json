@@ -1,0 +1,31 @@
+{
+  "name": "farm2near",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FARM2NEAR — Fresh From Nearby Farms. Directly To You. Hyperlocal agricultural marketplace connecting nearby farmers, wholesalers, and consumers.",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace=@farm2near/shared && concurrently -n api,web -c green,cyan \"npm run dev --workspace=@farm2near/server\" \"npm run dev --workspace=@farm2near/client\"",
+    "build": "npm run build --workspace=@farm2near/shared && npm run build --workspace=@farm2near/server && npm run build --workspace=@farm2near/client",
+    "typecheck": "npm run typecheck --workspace=@farm2near/shared && npm run typecheck --workspace=@farm2near/server && npm run typecheck --workspace=@farm2near/client",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run build --workspace=@farm2near/shared && npm run test --workspace=@farm2near/shared && npm run test --workspace=@farm2near/server && npm run test --workspace=@farm2near/client",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,yml,yaml}\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

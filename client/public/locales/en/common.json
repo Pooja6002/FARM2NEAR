@@ -1,0 +1,68 @@
+{
+  "brand": {
+    "name": "FARM2NEAR",
+    "tagline": "Fresh From Nearby Farms. Directly To You."
+  },
+  "nav": {
+    "marketplace": "Marketplace",
+    "farmers": "Farmers",
+    "howItWorks": "How It Works",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ta": "தமிழ்",
+    "hi": "हिन्दी"
+  },
+  "location": {
+    "default": "Chennai, Tamil Nadu",
+    "radiusHint": "Radius presets: 5 / 10 / 20 / 50 km"
+  },
+  "hero": {
+    "badge": "Phase 0 Scaffold Live",
+    "title": "Connecting Nearby Farms With Wholesalers & Families",
+    "subtitle": "A hyperlocal agricultural marketplace built for fresh harvests, transparent pricing, and direct farm-to-doorstep trade across Chennai and beyond.",
+    "roadmapNote": "Full Marketplace, Role Dashboards, Geolocation Discovery, Orders, Negotiations, and Admin Console arrive incrementally across Phases 1–7."
+  },
+  "status": {
+    "heading": "Live System & Integration Status",
+    "subheading": "Honest real-time checks against the FARM2NEAR API server. No simulated results or mock successes.",
+    "refresh": "Refresh Status",
+    "loading": "Checking backend status...",
+    "unreachable": "Backend API unreachable",
+    "unreachableHint": "Start the Express server on port 4000 to verify live health and integration capabilities.",
+    "apiTitle": "API Server",
+    "dbTitle": "PostgreSQL Database",
+    "online": "Online",
+    "offline": "Offline",
+    "ready": "Ready",
+    "notReady": "Not Ready",
+    "integrationsTitle": "External Integrations",
+    "configured": "Configured",
+    "unconfigured": "Not Configured",
+    "testMode": "Test Mode",
+    "razorpay": "Razorpay Payments",
+    "razorpayUnconfiguredHint": "Online payments disabled until RAZORPAY_* keys are set (COD only when orders launch in Phase 4).",
+    "cloudinary": "Cloudinary Media",
+    "cloudinaryUnconfiguredHint": "Remote image uploads disabled until CLOUDINARY_* keys are set.",
+    "smtp": "Transactional Email (SMTP)",
+    "geocoding": "OSM Geocoding Proxy",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "languages": "Active Languages"
+  },
+  "roles": {
+    "heading": "Built for Every Link in the Fresh Supply Chain",
+    "farmer": "Farmers",
+    "farmerDesc": "List bilingual produce, manage stock atomically, handle bulk RFQs, and track verified earnings.",
+    "wholesaler": "Wholesalers",
+    "wholesalerDesc": "Discover nearby farms, compare bulk pricing, negotiate MOQs, and track repeat orders.",
+    "consumer": "Consumers",
+    "consumerDesc": "Shop today's harvest near you, compare prices, save wishlists, and download digital invoices."
+  },
+  "footer": {
+    "note": "Phase 0 Foundation — Read-only status shell. Full modules roll out in Phases 1–8."
+  }
+}
