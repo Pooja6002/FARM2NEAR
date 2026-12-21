@@ -39,6 +39,7 @@ import {
 } from './pages/buyer/BuyerPages';
 import {
   AdminAnalyticsPage,
+  AdminCategoriesPage,
   AdminDashboardPage,
   AdminDisputesPage,
   AdminOrdersPage,
@@ -100,6 +101,7 @@ export function App() {
         <Route path="/admin/dashboard" element={<ProtectedRoute roles={['ADMIN']}><AdminDashboardPage /></ProtectedRoute>} />
         <Route path="/admin/users" element={<ProtectedRoute roles={['ADMIN']}><AdminUsersPage /></ProtectedRoute>} />
         <Route path="/admin/verifications" element={<ProtectedRoute roles={['ADMIN']}><AdminVerificationsPage /></ProtectedRoute>} />
+        <Route path="/admin/categories" element={<ProtectedRoute roles={['ADMIN']}><AdminCategoriesPage /></ProtectedRoute>} />
         <Route path="/admin/products" element={<ProtectedRoute roles={['ADMIN']}><AdminProductsPage /></ProtectedRoute>} />
         <Route path="/admin/orders" element={<ProtectedRoute roles={['ADMIN']}><AdminOrdersPage /></ProtectedRoute>} />
         <Route path="/admin/disputes" element={<ProtectedRoute roles={['ADMIN']}><AdminDisputesPage /></ProtectedRoute>} />

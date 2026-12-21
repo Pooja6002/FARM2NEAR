@@ -65,9 +65,9 @@ FARM2NEAR/
 
 ### Adding genuine production inventory
 
-- Do not run the demo seed script against production. A platform admin must first create the
-  real product categories through the authenticated `POST /api/v1/categories` endpoint
-  (`slug`, `name`, `nameTa`, and `nameHi` are required).
+- Do not run the demo seed script against production. A platform admin signs in and creates
+  real product categories from `/admin/categories` (`slug`, `name`, `nameTa`, and `nameHi` are
+  required). The backend only allows authenticated admins to create or manage categories.
 - Farmers register with their real farm details and submit verification documents. An admin
   reviews and approves the request in `/admin/verifications`.
 - An approved farmer adds genuine products and actual available stock at `/farmer/products/new`.

@@ -40,6 +40,98 @@ describe('End-to-End Marketplace Workflows A-E (real PostgreSQL test DB)', () =>
     await disconnectPrisma();
   });
 
+  it('restricts category management to admins and supports create, edit, deactivate, and reactivate', async () => {
+    const { cat } = await seedTestContext();
+    const adminLogin = await request(app).post('/api/v1/auth/login').send({
+      email: 'admin@test.local',
+      password: 'AdminPass123',
+    });
+    const adminToken = adminLogin.body.data.accessToken as string;
+    const consumerReg = await request(app).post('/api/v1/auth/register').send({
+      email: 'categorybuyer@test.local',
+      password: 'Password123',
+      fullName: 'Category Buyer',
+      role: 'CONSUMER',
+    });
+    const consumerToken = consumerReg.body.data.accessToken as string;
+
+    expect((await request(app).get('/api/v1/categories/manage')).status).toBe(401);
+    expect(
+      (await request(app)
+        .get('/api/v1/categories/manage')
+        .set('Authorization', `Bearer ${consumerToken}`)).status,
+    ).toBe(403);
+    expect(
+      (await request(app)
+        .post('/api/v1/categories')
+        .set('Authorization', `Bearer ${consumerToken}`)
+        .send({
+          slug: 'fruits',
+          name: 'Fruits',
+          nameTa: 'பழங்கள்',
+          nameHi: 'फल',
+        })).status,
+    ).toBe(403);
+    expect(
+      (await request(app)
+        .patch(`/api/v1/categories/${cat.id}`)
+        .set('Authorization', `Bearer ${consumerToken}`)
+        .send({ isActive: false })).status,
+    ).toBe(403);
+    expect(
+      (await request(app)
+        .delete(`/api/v1/categories/${cat.id}`)
+        .set('Authorization', `Bearer ${consumerToken}`)).status,
+    ).toBe(403);
+
+    const created = await request(app)
+      .post('/api/v1/categories')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        slug: 'fruits',
+        name: 'Fruits',
+        nameTa: 'பழங்கள்',
+        nameHi: 'फल',
+        description: 'Seasonal fruit',
+        sortOrder: 2,
+      });
+    expect(created.status).toBe(201);
+    const categoryId = created.body.data.id as string;
+
+    const update = await request(app)
+      .patch(`/api/v1/categories/${categoryId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Fresh Fruits' });
+    expect(update.status).toBe(200);
+    expect(update.body.data.name).toBe('Fresh Fruits');
+
+    const deactivate = await request(app)
+      .patch(`/api/v1/categories/${categoryId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isActive: false });
+    expect(deactivate.status).toBe(200);
+    expect(deactivate.body.data.isActive).toBe(false);
+
+    const managed = await request(app)
+      .get('/api/v1/categories/manage')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(managed.status).toBe(200);
+    expect(managed.body.data.find((category: { id: string }) => category.id === categoryId)).toMatchObject({
+      name: 'Fresh Fruits',
+      isActive: false,
+    });
+
+    const publicList = await request(app).get('/api/v1/categories');
+    expect(publicList.body.data.map((category: { id: string }) => category.id)).toEqual([cat.id]);
+
+    const reactivate = await request(app)
+      .patch(`/api/v1/categories/${categoryId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isActive: true });
+    expect(reactivate.status).toBe(200);
+    expect(reactivate.body.data.isActive).toBe(true);
+  });
+
   it('prevents overselling under 10 concurrent checkouts competing for stock=3', async () => {
     const { cat, adminUser } = await seedTestContext();
 

@@ -15,6 +15,20 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 export const categoriesRouter = Router();
 
 categoriesRouter.get(
+  '/manage',
+  requireAuth,
+  requireRole('ADMIN'),
+  noCache,
+  asyncHandler(async (_req, res) => {
+    const categories = await getPrisma().productCategory.findMany({
+      where: { deletedAt: null },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    });
+    res.status(200).json({ success: true, data: categories });
+  }),
+);
+
+categoriesRouter.get(
   '/',
   noCache,
   asyncHandler(async (_req, res) => {

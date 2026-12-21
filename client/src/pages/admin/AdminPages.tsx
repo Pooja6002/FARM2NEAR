@@ -1,10 +1,256 @@
+import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatINR, ORDER_STATUS_LABELS, type OrderStatus } from '@farm2near/shared';
 import { apiClient, downloadAuthenticatedFile } from '../../api/client';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
-import { Badge, Button, Card, EmptyState, ErrorState, Spinner } from '../../components/ui/Primitives';
+import { Badge, Button, Card, EmptyState, ErrorState, Field, Input, Spinner, Textarea } from '../../components/ui/Primitives';
+
+interface ProductCategoryDto {
+  id: string;
+  slug: string;
+  name: string;
+  nameTa: string;
+  nameHi: string;
+  description: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+interface CategoryForm {
+  slug: string;
+  name: string;
+  nameTa: string;
+  nameHi: string;
+  description: string;
+  sortOrder: string;
+}
+
+const EMPTY_CATEGORY_FORM: CategoryForm = {
+  slug: '',
+  name: '',
+  nameTa: '',
+  nameHi: '',
+  description: '',
+  sortOrder: '0',
+};
+
+export function AdminCategoriesPage() {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<CategoryForm>(EMPTY_CATEGORY_FORM);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const categoriesQuery = useQuery({
+    queryKey: ['admin', 'categories'],
+    queryFn: async () =>
+      (await apiClient.get<{ success: true; data: ProductCategoryDto[] }>('/categories/manage'))
+        .data.data,
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async (payload: Omit<CategoryForm, 'sortOrder'> & { sortOrder: number }) => {
+      const body = {
+        ...payload,
+        description: payload.description.trim() || undefined,
+      };
+      return editingId
+        ? apiClient.patch(`/categories/${editingId}`, body)
+        : apiClient.post('/categories', body);
+    },
+    onSuccess: () => {
+      setForm(EMPTY_CATEGORY_FORM);
+      setEditingId(null);
+      setFormError(null);
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'categories'] });
+      void queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
+    onError: (error) => {
+      setFormError(error instanceof Error ? error.message : 'Could not save this category.');
+    },
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) =>
+      apiClient.patch(`/categories/${id}`, { isActive }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'categories'] });
+      void queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
+  });
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+    saveMutation.mutate({
+      ...form,
+      slug: form.slug.trim().toLowerCase(),
+      name: form.name.trim(),
+      nameTa: form.nameTa.trim(),
+      nameHi: form.nameHi.trim(),
+      sortOrder: Number(form.sortOrder),
+    });
+  };
+
+  const startEditing = (category: ProductCategoryDto) => {
+    setEditingId(category.id);
+    setForm({
+      slug: category.slug,
+      name: category.name,
+      nameTa: category.nameTa,
+      nameHi: category.nameHi,
+      description: category.description ?? '',
+      sortOrder: String(category.sortOrder),
+    });
+    setFormError(null);
+  };
+
+  const cancelEditing = () => {
+    setEditingId(null);
+    setForm(EMPTY_CATEGORY_FORM);
+    setFormError(null);
+  };
+
+  return (
+    <DashboardLayout title="Product Categories">
+      <div className="space-y-6">
+        <Card className="mx-auto max-w-3xl">
+          <h2 className="text-lg font-bold">
+            {editingId ? 'Edit Category' : 'Add Category'}
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Categories are shown to farmers when they create product listings.
+          </p>
+          {formError && <ErrorState message={formError} />}
+          {saveMutation.isError && !formError && (
+            <ErrorState message="Could not save this category. Please try again." />
+          )}
+          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="URL slug">
+                <Input
+                  required
+                  minLength={2}
+                  maxLength={60}
+                  pattern="[a-z0-9-]+"
+                  value={form.slug}
+                  onChange={(event) => setForm({ ...form, slug: event.target.value })}
+                  placeholder="vegetables"
+                />
+              </Field>
+              <Field label="Sort order">
+                <Input
+                  type="number"
+                  min={0}
+                  max={999}
+                  required
+                  value={form.sortOrder}
+                  onChange={(event) => setForm({ ...form, sortOrder: event.target.value })}
+                />
+              </Field>
+              <Field label="Name (English)">
+                <Input
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={form.name}
+                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                />
+              </Field>
+              <Field label="Name (Tamil)">
+                <Input
+                  required
+                  maxLength={80}
+                  value={form.nameTa}
+                  onChange={(event) => setForm({ ...form, nameTa: event.target.value })}
+                />
+              </Field>
+              <Field label="Name (Hindi)">
+                <Input
+                  required
+                  maxLength={80}
+                  value={form.nameHi}
+                  onChange={(event) => setForm({ ...form, nameHi: event.target.value })}
+                />
+              </Field>
+            </div>
+            <Field label="Description (optional)">
+              <Textarea
+                maxLength={300}
+                rows={2}
+                value={form.description}
+                onChange={(event) => setForm({ ...form, description: event.target.value })}
+              />
+            </Field>
+            <div className="flex gap-2">
+              <Button type="submit" isLoading={saveMutation.isPending}>
+                {editingId ? 'Save Changes' : 'Create Category'}
+              </Button>
+              {editingId && (
+                <Button type="button" variant="outline" onClick={cancelEditing}>
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </form>
+        </Card>
+
+        {categoriesQuery.isLoading && <Spinner label="Loading categories..." />}
+        {categoriesQuery.isError && (
+          <ErrorState
+            message="Could not load categories."
+            onRetry={() => void categoriesQuery.refetch()}
+          />
+        )}
+        {categoriesQuery.data?.length === 0 && (
+          <EmptyState
+            title="No categories yet"
+            description="Create the first category above. It will then be available on the farmer product form."
+          />
+        )}
+        {categoriesQuery.data && categoriesQuery.data.length > 0 && (
+          <div className="space-y-3">
+            {statusMutation.isError && (
+              <ErrorState message="Could not update category status. Please try again." />
+            )}
+            {categoriesQuery.data.map((category) => (
+              <Card
+                key={category.id}
+                className="flex flex-wrap items-center justify-between gap-4"
+              >
+                <div>
+                  <p className="font-bold">{category.name}</p>
+                  <p className="text-sm text-ink-muted">
+                    {category.nameTa} · {category.nameHi} · {category.slug}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge tone={category.isActive ? 'green' : 'neutral'}>
+                    {category.isActive ? 'Active' : 'Inactive'}
+                  </Badge>
+                  <Button size="sm" variant="outline" onClick={() => startEditing(category)}>
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={category.isActive ? 'danger' : 'primary'}
+                    disabled={statusMutation.isPending}
+                    onClick={() =>
+                      statusMutation.mutate({ id: category.id, isActive: !category.isActive })
+                    }
+                  >
+                    {category.isActive ? 'Deactivate' : 'Activate'}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </DashboardLayout>
+  );
+}
 
 export function AdminDashboardPage() {
   const query = useQuery({
