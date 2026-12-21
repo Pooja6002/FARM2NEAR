@@ -26,9 +26,11 @@ playwright-report/
 test-results/
 blob-report/
 
-# Local dev uploads (never committed)
-uploads-dev/
-uploads/
+# Local dev uploads (never committed; anchored so server/src/modules/uploads is tracked)
+/uploads-dev/
+/server/uploads-dev/
+/uploads/
+/server/uploads/
 
 # OS & editor files
 .DS_Store
