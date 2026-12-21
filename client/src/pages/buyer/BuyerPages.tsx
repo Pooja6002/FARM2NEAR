@@ -25,7 +25,20 @@ export function ConsumerDashboardPage() {
           <Link to="/consumer/shop"><Button size="sm">Shop All Produce</Button></Link>
         </div>
         {recQuery.isLoading && <Spinner />}
-        {recQuery.data && (
+        {recQuery.isError && (
+          <ErrorState
+            message="Could not load recommendations right now."
+            onRetry={() => void recQuery.refetch()}
+          />
+        )}
+        {recQuery.data?.length === 0 && (
+          <EmptyState
+            title="No active produce listings yet"
+            description="Recommendations will appear here after verified farmers publish available produce."
+            action={<Link to="/consumer/shop"><Button variant="outline">Browse the marketplace</Button></Link>}
+          />
+        )}
+        {recQuery.data && recQuery.data.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {recQuery.data.map((p) => (
               <ProductCard key={p.id} product={p} detailBasePath="/consumer/products" />

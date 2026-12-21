@@ -7,6 +7,7 @@ import {
 import { z } from 'zod';
 import { getPrisma } from '../../config/prisma.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
+import { noCache } from '../../middleware/noCache.js';
 import { validate } from '../../middleware/validate.js';
 import { AppError } from '../../utils/apiError.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
@@ -15,6 +16,7 @@ export const categoriesRouter = Router();
 
 categoriesRouter.get(
   '/',
+  noCache,
   asyncHandler(async (_req, res) => {
     const prisma = getPrisma();
     const categories = await prisma.productCategory.findMany({

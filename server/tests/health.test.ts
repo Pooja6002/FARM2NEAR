@@ -57,4 +57,18 @@ describe('Health & Core Middleware', () => {
     expect(denied.body.success).toBe(false);
     expect(denied.body.error.code).toBe('CORS_ORIGIN_DENIED');
   });
+
+  it('allows credentialed login preflight with the required request headers', async () => {
+    const preflight = await request(app)
+      .options('/api/v1/auth/login')
+      .set('Origin', 'http://localhost:5173')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type');
+
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(preflight.headers['access-control-allow-credentials']).toBe('true');
+    expect(preflight.headers['access-control-allow-methods']).toContain('POST');
+    expect(preflight.headers['access-control-allow-headers']).toMatch(/content-type/i);
+  });
 });

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { boundingBox, CHENNAI_DEFAULT_CENTER, haversineKm } from '@farm2near/shared';
 import { getPrisma } from '../../config/prisma.js';
 import { optionalAuth, requireAuth, requireRole } from '../../middleware/auth.js';
+import { noCache } from '../../middleware/noCache.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
 export const insightsRouter = Router();
@@ -358,6 +359,7 @@ insightsRouter.get(
 insightsRouter.get(
   '/recommendations',
   optionalAuth,
+  noCache,
   asyncHandler(async (req, res) => {
     const prisma = getPrisma();
     const lat = req.query.lat !== undefined ? Number(req.query.lat) : CHENNAI_DEFAULT_CENTER.lat;

@@ -333,6 +333,20 @@ export function FarmerAddProductPage() {
 
   return (
     <DashboardLayout title="Add Product">
+      {categoriesQuery.isLoading && <Spinner label="Loading product categories..." />}
+      {categoriesQuery.isError && (
+        <ErrorState
+          message="Could not load product categories."
+          onRetry={() => void categoriesQuery.refetch()}
+        />
+      )}
+      {categoriesQuery.data?.length === 0 && (
+        <EmptyState
+          title="Product categories are not set up yet"
+          description="Contact the platform administrator to add categories before creating a listing."
+        />
+      )}
+      {categoriesQuery.data && categoriesQuery.data.length > 0 && (
       <Card className="mx-auto max-w-2xl p-6">
         {err && <div className="mb-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{err}</div>}
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -413,6 +427,7 @@ export function FarmerAddProductPage() {
           </div>
         </form>
       </Card>
+      )}
     </DashboardLayout>
   );
 }

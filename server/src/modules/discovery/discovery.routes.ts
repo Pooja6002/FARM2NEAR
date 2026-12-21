@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { boundingBox, CHENNAI_DEFAULT_CENTER, haversineKm } from '@farm2near/shared';
 import { env } from '../../config/env.js';
 import { getPrisma } from '../../config/prisma.js';
+import { noCache } from '../../middleware/noCache.js';
 import { geocodeRateLimiter } from '../../middleware/rateLimit.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
@@ -78,6 +79,7 @@ discoveryRouter.get(
 
 discoveryRouter.get(
   '/nearby',
+  noCache,
   asyncHandler(async (req, res) => {
     const prisma = getPrisma();
     const lat = req.query.lat !== undefined ? Number(req.query.lat) : CHENNAI_DEFAULT_CENTER.lat;

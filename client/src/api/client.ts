@@ -26,8 +26,15 @@ export class ApiClientError extends Error {
   }
 }
 
-const rawBaseUrl = import.meta.env.VITE_API_URL?.trim();
-export const API_BASE_URL = rawBaseUrl ? rawBaseUrl.replace(/\/+$/, '') : '/api/v1';
+const API_PREFIX = '/api/v1';
+
+export function normalizeApiBaseUrl(value?: string): string {
+  const rawBaseUrl = value?.trim().replace(/\/+$/, '');
+  if (!rawBaseUrl) return API_PREFIX;
+  return rawBaseUrl.endsWith(API_PREFIX) ? rawBaseUrl : `${rawBaseUrl}${API_PREFIX}`;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 const baseURL = API_BASE_URL;
 
 // In-memory access JWT holder (never persisted to localStorage).

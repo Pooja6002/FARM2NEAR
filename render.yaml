@@ -33,7 +33,7 @@ services:
       - key: BCRYPT_ROUNDS
         value: "12"
       - key: CLIENT_ORIGIN
-        sync: false
+        value: https://farm2near.vercel.app
       - key: GEOCODING_PROVIDER_URL
         value: https://nominatim.openstreetmap.org
       - key: GEOCODING_USER_AGENT

@@ -82,6 +82,24 @@ describe('FARM2NEAR Application Routing & Localization', () => {
     });
   });
 
+  it('routes homepage search to the product listing API with the search term', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.type(screen.getByPlaceholderText(/Search tomato/i), 'tomato');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() => {
+      expect(apiClient.get).toHaveBeenCalledWith(
+        '/products',
+        expect.objectContaining({
+          params: expect.objectContaining({ q: 'tomato', radiusKm: 50 }),
+        }),
+      );
+    });
+    expect(await screen.findByText('No matching produce found')).toBeInTheDocument();
+  });
+
   it('switches UI language across English, Tamil, and Hindi', async () => {
     const user = userEvent.setup();
     renderApp();

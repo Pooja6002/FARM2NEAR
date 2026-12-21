@@ -50,6 +50,29 @@ FARM2NEAR/
    - Backend readiness: `http://localhost:4000/api/v1/health/ready`
    - Integration capabilities: `http://localhost:4000/api/v1/health/capabilities`
 
+## Vercel + Render Deployment
+
+- Set the Vercel build environment variable `VITE_API_URL` to
+  `https://farm2near-api.onrender.com/api/v1`. It is read at build time; rebuild and redeploy
+  the frontend after changing it. The client also normalizes a Render service root URL by
+  appending `/api/v1`, and avoids adding the prefix twice.
+- Set the Render backend variable `CLIENT_ORIGIN` to the exact frontend origin
+  `https://farm2near.vercel.app` (origin only: no `/login` path or trailing slash). Add any
+  additional frontend origins as a comma-separated allow-list.
+- The backend uses credentialed CORS and production refresh cookies with `SameSite=None`,
+  `Secure`, and `HttpOnly`. The cookie intentionally has no `Domain` attribute, so it remains
+  host-only to the Render API while supporting requests from the separate Vercel site.
+
+### Adding genuine production inventory
+
+- Do not run the demo seed script against production. A platform admin must first create the
+  real product categories through the authenticated `POST /api/v1/categories` endpoint
+  (`slug`, `name`, `nameTa`, and `nameHi` are required).
+- Farmers register with their real farm details and submit verification documents. An admin
+  reviews and approves the request in `/admin/verifications`.
+- An approved farmer adds genuine products and actual available stock at `/farmer/products/new`.
+  Only active listings from approved farmers appear in the public marketplace and recommendations.
+
 ## External Integration Test / Unconfigured Modes
 
 FARM2NEAR never uses fake success buttons or simulated API successes:

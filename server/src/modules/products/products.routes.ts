@@ -11,6 +11,7 @@ import {
 import { z } from 'zod';
 import { getPrisma } from '../../config/prisma.js';
 import { optionalAuth, requireAuth, requireRole } from '../../middleware/auth.js';
+import { noCache } from '../../middleware/noCache.js';
 import { validate } from '../../middleware/validate.js';
 import { deleteStoredFile } from '../../services/storage.service.js';
 import { AppError } from '../../utils/apiError.js';
@@ -89,6 +90,7 @@ function serializeProduct(p: {
 productsRouter.get(
   '/',
   optionalAuth,
+  noCache,
   asyncHandler(async (req, res) => {
     const prisma = getPrisma();
     const q = typeof req.query.q === 'string' ? req.query.q.normalize('NFC').trim() : '';
@@ -258,6 +260,7 @@ productsRouter.get(
 productsRouter.get(
   '/:id',
   optionalAuth,
+  noCache,
   validate({ params: z.object({ id: uuidSchema }) }),
   asyncHandler(async (req, res) => {
     const prisma = getPrisma();

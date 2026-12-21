@@ -225,6 +225,40 @@ describe('End-to-End Marketplace Workflows A-E (real PostgreSQL test DB)', () =>
     expect(invUpdate.status).toBe(200);
     expect(invUpdate.body.data.availableQty).toBe(120);
 
+    const listingQuery = {
+      q: 'Country',
+      category: 'vegetables',
+      lat: 13.0827,
+      lng: 80.2707,
+      radiusKm: 20,
+      page: 1,
+      limit: 1,
+    };
+    const listing = await request(app).get('/api/v1/products').query(listingQuery);
+    expect(listing.status).toBe(200);
+    expect(listing.headers['cache-control']).toBe('no-store');
+    expect(listing.body.data).toHaveLength(1);
+    expect(listing.body.data[0].id).toBe(productId);
+    expect(listing.body.meta).toMatchObject({ page: 1, limit: 1, total: 1, totalPages: 1 });
+
+    const revalidatedListing = await request(app)
+      .get('/api/v1/products')
+      .query(listingQuery)
+      .set('If-None-Match', listing.headers.etag);
+    expect(revalidatedListing.status).toBe(200);
+    expect(revalidatedListing.body.data).toHaveLength(1);
+
+    const recommendations = await request(app).get('/api/v1/insights/recommendations');
+    expect(recommendations.status).toBe(200);
+    expect(recommendations.headers['cache-control']).toBe('no-store');
+    expect(recommendations.body.data.map((p: { id: string }) => p.id)).toContain(productId);
+
+    const revalidatedRecommendations = await request(app)
+      .get('/api/v1/insights/recommendations')
+      .set('If-None-Match', recommendations.headers.etag);
+    expect(revalidatedRecommendations.status).toBe(200);
+    expect(revalidatedRecommendations.body.data.map((p: { id: string }) => p.id)).toContain(productId);
+
     // Tamil script & radius search works
     const taSearch = await request(app).get('/api/v1/products').query({
       q: 'நாட்டு',
